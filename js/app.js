@@ -194,7 +194,7 @@ function mount(p) {
   all('.page', view).forEach(s => { s.hidden = s.dataset.page !== p; });
   document.body.classList.toggle('at-home', p === 'home');
   all('a', $('dock')).forEach(a => { a.hash === '#' + p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  scrollTo(0, 0); meta(); if (p === 'formats') showPlatform(); window.VM_PIX.scan();
+  scrollTo(0, 0); meta(); if (p === 'formats') showPlatform(); if (p === 'home') SCREEN.home(); window.VM_PIX.scan();
 }
 function go(p, first) {
   FIELD.portrait(false);
@@ -209,26 +209,12 @@ const route = () => { const p = location.hash.slice(1); return PAGES.includes(p)
 addEventListener('hashchange', () => { if (location.hash === '#view') return; go(route()); });
 $('skip').addEventListener('click', e => { e.preventDefault(); view.focus(); });
 $('dock').addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.hash === '#' + state.page) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
-/* Survol d'une icône : l'emblème central en prend la forme */
-for (const [on, off] of [['pointerover', 'pointerleave'], ['focusin', 'focusout']]) {
-  $('portals').addEventListener(on, e => { const a = e.target.closest('a'); if (a) { FIELD.portrait(false); FIELD.show(a.dataset.to); idle = performance.now(); } });
-  $('portals').addEventListener(off, () => FIELD.show('mark'));
-}
-let idle = performance.now() - 4000;
-CLUB = window.VM_CLUB({ $, all, esc, icon, FX, FIELD, lang: () => state.lang, page: () => state.page, hold: ms => { idle = performance.now() + ms - 4000; } });
-/* Au repos : le monogramme se forme, le portrait apparaît derrière lui, tous deux se dispersent vers une plateforme */
-let beat = 0, turnOf = 0;
-FIELD.portrait(false);
-if (!calm) (function scene() {
-  let wait = 3400;
-  if (state.page === 'home' && scrollY < innerHeight * .8 && !document.hidden && performance.now() - idle >= 4000) {
-    if (beat === 0) { FIELD.show('mark'); FIELD.portrait(false); wait = 6400; }
-    else if (beat === 1) { FIELD.show('mark'); if (FIELD.portrait(true)) wait = 8200; else beat = 0; }
-    else { FIELD.portrait(false); FIELD.show(P[turnOf++ % P.length].id); wait = 3000; }
-    beat = (beat + 1) % 3;
-  } else if (state.page !== 'home') beat = 0;
-  setTimeout(scene, wait);
-})();
+CLUB = window.VM_CLUB({ $, all, esc, icon, FX, FIELD, lang: () => state.lang, page: () => state.page });
+const SCREEN = window.VM_SCREEN({ $, all, esc, icon, t, state, P, G, S, STEPS, plan, catName, day, scene,
+  setPlan(o) { if (o.goal) { state.goal = o.goal; state.picks = [...G.find(g => g.id === o.goal).on]; } if (o.weeks) state.weeks = o.weeks; drawPlan(); },
+  openCraft(n) { state.craft = n; drawCraft(); $('f-service').value = n; save(); goForm(); },
+  async copyMail(b) { try { await navigator.clipboard.writeText(C.email); b.textContent = t().copied; } catch { b.textContent = C.email; } } });
+window.VM_ONSCREEN = SCREEN.name;
 
 /* Apparition en particules des blocs situés plus bas */
 const BLOCKS = '.feed article, .gloss div, .faq details, .steps li, .sub, .board, .craft ol li, .points div';
@@ -262,7 +248,7 @@ function render() {
   $('goals').innerHTML = G.map(g => `<button type="button" data-g="${g.id}">${icon(g.id)}${g[L]}</button>`).join('');
   $('picks').innerHTML = P.map(p => `<button type="button" data-p="${p.id}">${icon(p.id)}${p.name}</button>`).join('');
   $('rhythm').innerHTML = x.rhythms.map((r, i) => `<button type="button" data-r="${i}">${r}</button>`).join('');
-  $('portals').innerHTML = PAGES.slice(1).map((p, i) => { const g = -Math.PI / 2 + i / (PAGES.length - 1) * Math.PI * 2; return `<a href="#${p}" data-to="${p}" style="--x:${Math.cos(g).toFixed(4)};--y:${Math.sin(g).toFixed(4)}"><span class="orb">${icon(p)}</span>${x[LABEL[p]]}</a>`; }).join('');
+  SCREEN.render(PAGES.slice(1), LABEL);
   $('dock').innerHTML = PAGES.map(p => `<a href="#${p}" aria-label="${x[LABEL[p]]}" title="${x[LABEL[p]]}" ${p === state.page ? 'aria-current="page"' : ''}>${icon(p)}<span>${x[LABEL[p]]}</span></a>`).join('');
   $('steps').innerHTML = STEPS.map(s => `<li><span class="orb">${icon(s.icon)}</span><h2>${s[L][0]}</h2><p>${s[L][1]}</p></li>`).join('');
   $('faq').innerHTML = window.VM_FAQ.map(q => `<details><summary>${esc(q[L].q)}${icon('plus')}</summary><p>${esc(q[L].a)}</p></details>`).join('');

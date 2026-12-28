@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vicky Media | Agence média et publicité</title>
 <meta name="description" content="Agence média et publicité : stratégie, création et diffusion pour vos campagnes sur les grandes plateformes. Site en français, anglais et arabe.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: https://club.vicky-media.workers.dev; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: https://club.vicky-media.workers.dev; font-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#fdfcfd">
 <link rel="canonical" href="https://vicky-media.com/">
@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://vicky-media.com/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Vicky Media", "url": "https://vicky-media.com/", "logo": "https://vicky-media.com/assets/mark.svg", "email": "contact@vicky-media.com", "knowsLanguage": ["fr", "en", "ar"]}</script>
 <noscript><style>.page[hidden]{display:block!important}.emblem,.hint,.langs,#form,#copyMail,.lab,.planner,.gloss,.sub,.tabs,.craft,.faq,.steps,.chips,.feed,.more,.rail,.algo-run,#legalOpen,.dock{display:none!important}</style></noscript>
 </head>
@@ -36,17 +36,19 @@
 <main id="view" tabindex="-1">
 
 <section class="page home" data-page="home">
-  <div class="wrap home-grid">
-    <div class="home-copy">
-      <h1 data-t="h1">Une campagne. Tous les écrans.</h1>
-      <p class="lead" data-t="lead">Vicky Media conçoit, produit et diffuse votre publicité sur les grandes plateformes. Chaque image est cadrée pour l’écran où elle sera vue.</p>
-      <div class="acts"><a class="btn" href="#planner" data-t="heroCta">Composer ma campagne</a><a class="btn line" href="#studio" data-t="visitStudio">Découvrir le studio</a></div>
+  <div class="wrap wide">
+    <h1 data-t="h1">Une campagne. Tous les écrans.</h1>
+    <div class="screen" id="screen" role="region" data-label="screen" aria-label="Écran des films, images et actualités">
+      <div class="screen-in" id="screenIn"></div>
+      <div class="screen-ctl">
+        <div class="track" aria-hidden="true"><i id="screenBar"></i></div>
+        <div class="screen-keys"><button type="button" id="screenPlay" data-s="play"></button><button type="button" id="screenPrev" data-s="prev"><i data-i="prev"></i></button><button type="button" id="screenNext" data-s="next"><i data-i="next"></i></button><span id="screenNum" class="num" dir="ltr"></span></div>
+        <div class="screen-tabs" role="group"><button type="button" data-f="all"></button><button type="button" data-f="film"></button><button type="button" data-f="pic"></button><button type="button" data-f="news"></button></div>
+        <button type="button" id="screenWide" data-s="wide"><i data-i="wide"></i></button>
+      </div>
     </div>
-    <div class="orbit" id="orbit">
-      <div class="emblem" data-emblem="ring" data-icon="mark" aria-hidden="true"></div>
-      <nav id="portals" data-label="pages" aria-label="Pages"></nav>
-      <p class="hint" data-t="enter">Touchez une icône pour ouvrir une page</p>
-    </div>
+    <div class="home-line"><p class="lead" data-t="lead">Vicky Media conçoit, produit et diffuse votre publicité sur les grandes plateformes. Chaque image est cadrée pour l’écran où elle sera vue.</p><div class="acts"><a class="btn" href="#planner" data-t="heroCta">Composer ma campagne</a><a class="btn line" href="#contact" data-t="cta">Nous écrire</a></div></div>
+    <nav id="portals" data-label="pages" aria-label="Pages"></nav>
   </div>
   <div class="wrap"><form class="spell" id="spell"><label for="spellIn" data-t="spellHint">Écrivez un nom : les particules le dessinent.</label><div><input id="spellIn" maxlength="24" autocomplete="organization" enterkeyhint="go"><button type="submit" class="btn" data-t="spellGo">Dessiner</button></div><a class="src" id="spellGo2" href="#club" data-t="spellDone" hidden>Lancer sa campagne</a><p class="status" id="spellSay" role="status"></p></form></div>
   <div class="wrap algo" id="algo">
@@ -188,18 +190,19 @@
 <dialog id="kit" class="kit" aria-labelledby="kitH"></dialog>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<script src="js/config.js?v=11"></script>
-<script src="js/icons.js?v=11"></script>
-<script src="js/content.js?v=11"></script>
-<script src="js/data.js?v=11"></script>
-<script src="js/news.js?v=11"></script>
-<script src="js/particles.js?v=11"></script>
-<script src="js/algo.js?v=11"></script>
-<script src="js/pix.js?v=11"></script>
-<script src="js/club.js?v=11"></script>
-<script src="js/site.js?v=11"></script>
-<script src="js/key.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
-<script src="js/dock.js?v=11"></script>
+<script src="js/config.js?v=12"></script>
+<script src="js/icons.js?v=12"></script>
+<script src="js/content.js?v=12"></script>
+<script src="js/data.js?v=12"></script>
+<script src="js/news.js?v=12"></script>
+<script src="js/particles.js?v=12"></script>
+<script src="js/algo.js?v=12"></script>
+<script src="js/pix.js?v=12"></script>
+<script src="js/club.js?v=12"></script>
+<script src="js/site.js?v=12"></script>
+<script src="js/key.js?v=12"></script>
+<script src="js/screen.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
+<script src="js/dock.js?v=12"></script>
 </body>
 </html>
