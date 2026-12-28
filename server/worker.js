@@ -292,7 +292,7 @@ async function start(c, p) {
 async function back(c, p) {
   const home = c.env.DEV || SITE, go = f => new Response(null, { status: 302, headers: { location: `${home}/#club${f}`, 'referrer-policy': 'no-referrer', 'cache-control': 'no-store' } });
   try {
-    const o = OAUTH[p], k = o && await keys(c, p); need(k, 'provider'); const s = await punch(c, 'state', c.url.searchParams.get('state')); need(s.p === p, 'expired');
+    const o = OAUTH[p], k = o && await keys(c, p); need(k, 'closed'); const s = await punch(c, 'state', c.url.searchParams.get('state')); need(s.p === p, 'expired');
     const code = c.url.searchParams.get('code'); need(code, 'denied');
     const f = { grant_type: 'authorization_code', code, redirect_uri: `${c.url.origin}/oauth/${p}/back` }, h = { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json', 'user-agent': 'vicky-media' };
     if (o.basic) h.authorization = 'Basic ' + btoa(`${k.id}:${k.secret}`); else { f[o.id || 'client_id'] = k.id; f.client_secret = k.secret; }
