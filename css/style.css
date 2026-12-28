@@ -262,3 +262,4 @@ dialog{border:1px solid var(--gold);padding:clamp(22px,4vw,44px);max-width:660px
 @media(orientation:landscape) and (max-height:520px){.screen-in{max-height:calc(100svh - 90px);aspect-ratio:21/9}}
 @media(prefers-reduced-motion:reduce){.scr,.pan,.track .run,.bars i{animation:none!important}}
 @media(max-width:700px){.top .wrap{width:calc(100% - 32px)}.scr :is(.scr-news,.scr-post) h2{font-size:20px}}
+.foot a{min-height:44px;display:inline-flex;align-items:center;color:inherit;text-underline-offset:4px}
