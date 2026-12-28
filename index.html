@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vicky Media | Agence média et publicité</title>
+<meta name="description" content="Agence média et publicité : stratégie, création et diffusion pour vos campagnes sur les grandes plateformes. Site en français, anglais et arabe.">
+<meta name="theme-color" content="#2c0a14">
+<link rel="canonical" href="https://vicky-media.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vicky-media.com/">
+<meta property="og:title" content="Vicky Media : une campagne, tous les écrans">
+<meta property="og:description" content="Conception, production et diffusion publicitaire sur les grandes plateformes.">
+<meta property="og:image" content="https://vicky-media.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Vicky Media", "url": "https://vicky-media.com/", "logo": "https://vicky-media.com/assets/mark.svg", "email": "contact@vicky-media.com", "knowsLanguage": ["fr", "en", "ar"]}</script>
+<noscript><style>.page[hidden]{display:block!important}.emblem,.hint,.langs,#form,#copyMail,.lab,.planner,.gloss,.sub,.tabs,.craft,.faq,.steps,.chips,.feed,.more,.rail,#legalOpen,.dock{display:none!important}</style></noscript>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<canvas id="field" aria-hidden="true"></canvas>
+<a class="skip" href="#view" data-t="skip" id="skip">Aller au contenu</a>
+
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#home" dir="ltr"><img src="assets/mark.svg" alt="" width="44" height="44"><span>Vicky Media</span></a>
+  <div class="langs" id="langs" role="group" data-label="lang" aria-label="Langue"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ar" lang="ar" aria-label="العربية">ع</button></div>
+  <a class="btn small" href="#contact" data-t="cta">Nous écrire</a>
+</div></header>
+
+<main id="view" tabindex="-1">
+
+<section class="page home" data-page="home">
+  <div class="wrap home-grid">
+    <div class="home-copy">
+      <h1 data-t="h1">Une campagne. Tous les écrans.</h1>
+      <p class="lead" data-t="lead">Vicky Media conçoit, produit et diffuse votre publicité sur les grandes plateformes. Chaque image est cadrée pour l’écran où elle sera vue.</p>
+      <div class="acts"><a class="btn" href="#planner" data-t="heroCta">Composer ma campagne</a><a class="btn line" href="#studio" data-t="visitStudio">Découvrir le studio</a></div>
+    </div>
+    <div class="orbit" id="orbit">
+      <div class="emblem" data-emblem="ring" data-icon="mark" aria-hidden="true"></div>
+      <nav id="portals" data-label="pages" aria-label="Pages"></nav>
+      <p class="hint" data-t="enter">Touchez une icône pour ouvrir une page</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" data-page="formats" hidden>
+  <div class="wrap">
+    <div class="head"><div><h1 data-t="fmtTitle">Votre visuel dans chaque format</h1><p class="lead" data-t="fmtLead">Choisissez une plateforme ou essayez votre propre image. Elle reste sur votre appareil.</p></div><div class="emblem" data-emblem data-icon="formats" aria-hidden="true"></div></div>
+    <div class="rail" id="rail" role="group" data-label="platforms" aria-label="Plateformes"></div>
+    <div class="lab">
+      <div class="lab-stage">
+        <div class="stage" id="stage"><div class="tilt" id="tilt"><div class="frame" id="frame"></div></div></div>
+        <div class="under"><span class="thumbs" id="thumbs"><button type="button" data-v="0" data-label="visualA" aria-label="Visuel portrait"><img src="assets/portrait.jpg" alt=""></button><button type="button" data-v="1" data-label="visualB" aria-label="Visuel aventure"><img src="assets/horizon.jpg" alt=""></button><button type="button" data-v="2" id="mine" data-label="visualC" aria-label="Mon image" hidden><img alt=""></button></span>
+        <label class="btn line up" for="own"><i data-i="upload"></i><span data-t="tryOwn">Essayer mon image</span><input type="file" id="own" accept="image/jpeg,image/png,image/webp"></label></div>
+        <p class="status" id="ownStatus" role="status"></p>
+      </div>
+      <div class="spec-box" id="specBox" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" data-page="news" hidden>
+  <div class="wrap">
+    <div class="head"><div><h1 data-t="newsTitle">Ce qui change sur les plateformes</h1><p class="lead"><span data-t="newsLead">Les nouveautés utiles aux annonceurs, avec leur source.</span> <span id="checked"></span></p></div><div class="emblem" data-emblem data-icon="news" aria-hidden="true"></div></div>
+    <div class="chips" id="chips" role="group" data-label="platforms" aria-label="Plateformes"></div>
+    <div class="feed" id="feed"></div>
+    <p class="more"><button type="button" class="btn line" id="more" data-t="more">Afficher plus</button></p>
+  </div>
+</section>
+
+<section class="page" data-page="planner" hidden>
+  <div class="wrap">
+    <div class="head"><div><h1 data-t="planTitle">Composez votre campagne</h1><p class="lead" data-t="planLead">Un objectif, des plateformes, une durée. Le calendrier se construit sous vos yeux.</p></div><div class="emblem" data-emblem data-icon="planner" aria-hidden="true"></div></div>
+    <div class="planner">
+      <div class="ctrl">
+        <fieldset><legend data-t="goal">Votre objectif</legend><div class="goals" id="goals"></div></fieldset>
+        <fieldset><legend data-t="where">Vos plateformes</legend><div class="picks" id="picks"></div></fieldset>
+        <div class="two"><div><label for="weeks"><span data-t="weeks">Durée</span> <output id="weeksOut" for="weeks"></output></label><input type="range" id="weeks" min="3" max="8" value="6"></div><fieldset><legend data-t="rhythm">Rythme</legend><div class="seg" id="rhythm"></div></fieldset></div>
+      </div>
+      <div class="board">
+        <div class="board-top"><h2 data-t="calendar">Calendrier de publication</h2><p class="total"><b id="total">0</b> <span data-t="total">contenus à produire</span></p></div>
+        <div id="grid"></div>
+        <ul class="mix" id="mix"></ul>
+        <div class="board-end"><p data-t="planNote">Estimation indicative. Le volume final se décide ensemble, selon votre budget.</p><button type="button" class="btn" id="planSend" data-t="planSend">Joindre ce plan à ma demande</button></div>
+      </div>
+    </div>
+    <h2 class="sub" data-t="glossTitle">Les mots du métier</h2>
+    <dl class="gloss" id="gloss"></dl>
+  </div>
+</section>
+
+<section class="page" data-page="services" hidden>
+  <div class="wrap">
+    <div class="head"><div><h1 data-t="servTitle">Six métiers sous un même toit</h1><p class="lead" data-t="servLead">De la première idée à la dernière publication, une seule équipe suit votre projet.</p></div><div class="emblem" data-emblem data-icon="film" id="servEmblem" aria-hidden="true"></div></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="craft" id="craft" role="tabpanel"></div>
+  </div>
+</section>
+
+<section class="page" data-page="studio" hidden>
+  <div class="wrap studio">
+    <div class="pics"><img src="assets/horizon.jpg" alt="" width="1110" height="1243"><img src="assets/portrait-studio.jpg" alt="" width="768" height="1024"></div>
+    <div><h1 data-t="studioTitle">La curiosité est notre point de départ</h1>
+      <p class="lead" data-t="studioText">Un regard éditorial, une direction créative, une vraie envie d’aller voir ailleurs. Nous cherchons l’histoire qui compte avant de choisir le format qui la porte.</p>
+      <dl class="points"><div><dt data-t="p1">Un regard humain</dt><dd data-t="p1t">Partir de l’histoire qui compte.</dd></div><div><dt data-t="p2">Une exigence créative</dt><dd data-t="p2t">Chaque image, mot et format a un rôle.</dd></div><div><dt data-t="p3">Une méthode intégrée</dt><dd data-t="p3t">Penser au-delà d’une seule plateforme.</dd></div></dl></div>
+  </div>
+</section>
+
+<section class="page" data-page="method" hidden>
+  <div class="wrap">
+    <div class="head"><h1 data-t="methTitle">De l’idée à l’impact</h1><div class="emblem" data-emblem data-icon="method" aria-hidden="true"></div></div>
+    <ol class="steps" id="steps"></ol>
+    <h2 class="sub" data-t="faqTitle">Avant de commencer</h2>
+    <div class="faq" id="faq"></div>
+  </div>
+</section>
+
+<section class="page" data-page="contact" hidden>
+  <div class="wrap con-grid">
+    <div>
+      <h1 data-t="conTitle">Votre prochaine campagne commence ici</h1>
+      <p class="lead" data-t="conLead">Décrivez votre projet en quelques lignes. Votre messagerie s’ouvre avec le message prêt à partir.</p>
+      <p class="mail"><a id="mail" dir="ltr" href="mailto:contact@vicky-media.com">contact@vicky-media.com</a></p>
+      <button type="button" class="btn line" id="copyMail"><i data-i="copy"></i><span data-t="copyMail">Copier l’adresse</span></button>
+      <div class="social" id="social"></div>
+      <div class="emblem wide" data-emblem data-icon="contact" aria-hidden="true"></div>
+    </div>
+    <form id="form" novalidate>
+      <div class="pair">
+        <label for="f-name"><span data-t="name">Nom</span><input id="f-name" name="name" autocomplete="name" maxlength="120" required></label>
+        <label for="f-email"><span data-t="email">E-mail</span><input id="f-email" name="email" type="email" dir="ltr" autocomplete="email" maxlength="180" required></label>
+      </div>
+      <label for="f-service"><span data-t="service">Service</span><select id="f-service" name="service" required></select></label>
+      <label for="f-message"><span data-t="message">Votre projet</span><textarea id="f-message" name="message" rows="5" maxlength="1500" required></textarea></label>
+      <div class="attach" id="attach" hidden><div><b data-t="attached">Plan joint</b><p id="attachText"></p></div><button type="button" id="detach" data-label="remove" aria-label="Retirer le plan"><i data-i="close"></i></button></div>
+      <div class="acts"><button class="btn" type="submit"><i data-i="mail"></i><span data-t="send">Préparer l’e-mail</span></button><button class="btn line" type="button" id="copyBrief"><i data-i="copy"></i><span data-t="copyBrief">Copier le message</span></button></div>
+      <p class="note" data-t="formNote">Rien n’est envoyé sans vous : le message part de votre propre messagerie.</p>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap foot"><span>© <span id="year">2026</span> Vicky Media</span><button type="button" id="legalOpen" data-t="legal">Mentions et confidentialité</button></div></footer>
+
+<nav class="dock" id="dock" data-label="pages" aria-label="Pages" data-fx="skip"></nav>
+
+<dialog id="legal" aria-labelledby="legalH">
+  <h2 id="legalH" data-t="legal">Mentions et confidentialité</h2>
+  <dl id="legalList"></dl><p id="notice"></p>
+  <button type="button" class="btn" id="legalClose" data-t="close">Fermer</button>
+</dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="js/config.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/content.js"></script>
+<script src="js/data.js"></script>
+<script src="js/news.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
