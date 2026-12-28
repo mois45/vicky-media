@@ -36,9 +36,9 @@ const save = () => restored && store.set('vm3', { lang: state.lang, goal: state.
 
 /* ── Scène : le cadre prend le format de la plateforme ── */
 const VISUALS = [
-  { src: 'assets/portrait.jpg', w: 1098, h: 1488, fx: .72, fy: .40, wy: .33, zoom: 1.3 },
-  { src: 'assets/horizon.jpg',  w: 1110, h: 1243, fx: .56, fy: .42, wy: .36, zoom: 1.02 },
-  { src: 'assets/scene-camera.webp', w: 1280, h: 960, fx: .5, fy: .5, wy: .5, zoom: 1.05 }
+  { get src() { return window.VM_SITE.src('assets/portrait.jpg'); }, w: 1098, h: 1488, fx: .72, fy: .40, wy: .33, zoom: 1.3 },
+  { get src() { return window.VM_SITE.src('assets/horizon.jpg'); },  w: 1110, h: 1243, fx: .56, fy: .42, wy: .36, zoom: 1.02 },
+  { get src() { return window.VM_SITE.src('assets/scene-camera.webp'); }, w: 1280, h: 960, fx: .5, fy: .5, wy: .5, zoom: 1.05 }
 ];
 const uiFor = p => {
   const x = t(), who = `<div class="who"><img src="assets/mark.svg" alt="">${x.adName}</div>`, cap = `<div class="cap"><b>${x.adText}</b></div>`;
@@ -168,7 +168,7 @@ $('planSend').addEventListener('click', () => { state.attached = true; if (!$('f
 $('detach').addEventListener('click', () => { state.attached = false; drawPlan(); $('f-message').focus(); });
 
 /* ── Images de campagne ── */
-const scene = n => `<img class="scene" src="assets/scene-${n}.webp" alt="${esc(window.VM_ALGO.scenes[n][['fr', 'en', 'ar'].indexOf(state.lang)])}" width="1280" height="960">`;
+const scene = n => `<img class="scene" src="${window.VM_SITE.src(`assets/scene-${n}.webp`)}" alt="${esc(window.VM_ALGO.scenes[n][['fr', 'en', 'ar'].indexOf(state.lang)])}" width="1280" height="960">`;
 
 /* ── Expertises ── */
 function drawCraft() {
@@ -283,16 +283,21 @@ function render() {
     const row = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd');
     a.textContent = x.lk[k]; b.textContent = v; row.append(a, b); info.append(row);
   }
-  showPlatform(); drawPlan(); $('spellIn').placeholder = x.spell; CLUB?.paint();
+  showPlatform(); drawPlan(); $('spellIn').placeholder = x.spell; CLUB?.paint(); banner(); contacts();
 }
+function banner() { const b = window.VM_SITE.banner(state.lang), el = $('banner'); el.hidden = !b.text; el.textContent = b.text; if (b.link) el.href = b.link; else el.removeAttribute('href'); }
+window.VM_SITE.changed = () => { for (const k of ['fr']) for (const n in T[k]) if (typeof T[k][n] === 'string') T[k][n] = nb(T[k][n]); render(); };
 $('langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.lang === state.lang) return; FX.swap(view, () => { state.lang = b.dataset.lang; render(); }, { dur: 1100 }); });
 $('craft').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; $('f-service').value = b.dataset.s; save(); goForm(); });
 
 /* ── Contact ── */
 $('mail').textContent = C.email; $('mail').href = 'mailto:' + C.email;
+function contacts() {
+$('social').textContent = '';
 const links = Object.entries(C.social).filter(([k, u]) => window.VM_ICONS[k] && /^https:\/\//.test(u));
 if (/^\d{8,15}$/.test(C.whatsapp)) links.unshift(['whatsapp', 'https://wa.me/' + C.whatsapp]);
 for (const [k, u] of links) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.ariaLabel = k; a.innerHTML = icon(k); $('social').append(a); }
+}
 
 const copy = async (text, el) => {
   const label = el.querySelector('span'), key = label.dataset.t;

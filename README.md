@@ -16,3 +16,12 @@ Coordonnées et mentions légales : `js/config.js`. Actualités : `js/news.js`. 
 - Connexion par clé d'accès, sans mot de passe. Les autres boutons apparaissent seuls dès que les secrets `NOM_ID` et `NOM_SECRET` existent dans Cloudflare (GOOGLE, TIKTOK, INSTAGRAM, FACEBOOK, SNAPCHAT, LINKEDIN, X, PINTEREST, DISCORD, GITHUB). Adresse de retour à déclarer chez chaque fournisseur : `https://club.vicky-media.workers.dev/oauth/nom/back`.
 - Modérateur : créer un compte sur le site, puis dans la base `UPDATE users SET role='admin' WHERE id='…';`.
 - Les données des membres ne sont jamais écrites dans ce dépôt, qui est public.
+
+
+## Console du responsable
+
+Adresse : `/admin/`. Entrée par clé d’accès ou par e-mail et mot de passe, réservée aux comptes `admin` ; le serveur revérifie ce droit à chaque appel.
+Elle permet de relire publications et commentaires, de gérer les membres, de modifier textes, images, contacts, mentions légales et bandeau, et de coller les clés des connexions (Google, TikTok…).
+Un assistant (Cloudflare Workers AI, quota gratuit) écrit le point du jour à 5 h 30 UTC et donne un avis sur chaque envoi. Il ne décide et ne modifie rien.
+
+Nouvelle installation : exécuter `server/schema.sql`, puis `server/migration-2.sql`.

@@ -5,7 +5,10 @@
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
   "d1_databases": [{ "binding": "DB", "database_name": "vicky-media-club", "database_id": "799e090b-f13f-45a3-b7ea-c729fbe07819" }],
-  "triggers": { "crons": ["17 3 * * *"] },
+  "triggers": { "crons": ["30 5 * * *"] },
+  "ai": { "binding": "AI" },
   "observability": { "enabled": true }
-  // Secrets, à créer dans Cloudflare : PEPPER, puis par connexion souhaitée GOOGLE_ID et GOOGLE_SECRET, TIKTOK_ID et TIKTOK_SECRET, etc.
+  // OWNER : variable à créer dans Cloudflare avec l’e-mail réservé au responsable (ne pas l’écrire ici).
+  // Les clés des connexions se collent dans la console du site ; elles y sont chiffrées.
+  // Secrets, à créer dans Cloudflare : PEPPER, ou, sans console, GOOGLE_ID et GOOGLE_SECRET, TIKTOK_ID et TIKTOK_SECRET, etc.
 }
