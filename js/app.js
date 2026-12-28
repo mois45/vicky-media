@@ -219,7 +219,7 @@ FIELD.portrait(false);
 if (!calm) (function scene() {
   let wait = 3400;
   if (state.page === 'home' && scrollY < innerHeight * .8 && !document.hidden && performance.now() - idle >= 4000) {
-    if (beat === 0) { FIELD.show('mark'); FIELD.portrait(false); }
+    if (beat === 0) { FIELD.show('mark'); FIELD.portrait(false); wait = 6400; }
     else if (beat === 1) { FIELD.show('mark'); if (FIELD.portrait(true)) wait = 8200; else beat = 0; }
     else { FIELD.portrait(false); FIELD.show(P[turnOf++ % P.length].id); wait = 3000; }
     beat = (beat + 1) % 3;

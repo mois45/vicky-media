@@ -280,21 +280,46 @@ window.VM_FX = (() => {
 
   /* ── 3. Champ vivant : l'emblème en particules derrière toutes les pages ── */
   const B = B0;
-  const N = small ? 6500 : 15000, DUST = small ? 260 : 700, T = N + DUST;
+  const N = small ? 8000 : 16000, DUST = small ? 260 : 700, T = N + DUST;
   const pos = new Float32Array(T * 2), vel = new Float32Array(T * 2), goal = new Float32Array(N * 3), rnd = new Float32Array(T * 2), out = new Float32Array(T * 4);
   for (let i = 0; i < T; i++) { rnd[i * 2] = Math.random(); rnd[i * 2 + 1] = Math.random(); const g = Math.random() * 6.283, d = Math.max(innerWidth, innerHeight) * (.5 + Math.random() * .7); pos[i * 2] = innerWidth / 2 + Math.cos(g) * d; pos[i * 2 + 1] = innerHeight / 2 + Math.sin(g) * d; }
   const mould = document.createElement('canvas'); mould.width = mould.height = 260;
   const mx = mould.getContext('2d', { willReadFrequently: true });
-  const MARK = [['M22 30H43L65 73 88 30H107V33H101V95H108V98H82V95H89V44L64 88H61L36 42V95H43V98H20V95H27V33H22Z', 1], ['M16 21H47V24H39L65 83 92 24H82V21H112V24H103L67 108H62L27 24H16Z', 1]];
+  /* Emblème exact : le M, déjà ajouré par le filet du V, puis le V */
+  const EXACT = ['M22.000 30.000L22.000 33.000L27.000 33.000L27.000 95.000L20.000 95.000L20.000 98.000L43.000 98.000L43.000 95.000L36.000 95.000L36.000 50.800L27.333 30.000ZM65.000 73.000L48.983 41.694L65.034 78.119L81.456 42.235ZM107.000 33.000L107.000 30.000L102.605 30.000L101.319 33.000ZM89.000 95.000L82.000 95.000L82.000 98.000L108.000 98.000L108.000 95.000L101.000 95.000L101.000 33.744L89.000 61.744Z', 'M16 21H47V24H39L65 83 92 24H82V21H112V24H103L67 108H62L27 24H16Z'];
+  const wait4 = new Float32Array(N);   // instant où chaque particule quitte l'orbite pour sa place
+  function exact() {
+    const q = 520, x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.canvas.width = x.canvas.height = q;
+    x.scale(q / 100, q / 100); x.translate(-14, -14.5); EXACT.forEach(d => x.fill(new Path2D(d)));
+    const px = x.getImageData(0, 0, q, q).data, pts = []; for (let i = 0; i < q * q; i++) if (px[i * 4 + 3] > 200) pts.push(i);
+    // Contour : suivi segment par segment, à distance égale
+    const seg = []; let len = 0;
+    for (const d of EXACT) for (const sub of d.split('Z')) {
+      const p = []; let X = 0, Y = 0;
+      for (const [, c, a] of sub.matchAll(/([MLHV])([^MLHV]*)/g)) { const n = a.trim().split(/[ ,]+/).map(Number); if (c === 'H') { X = n[0]; p.push([X, Y]); } else if (c === 'V') { Y = n[0]; p.push([X, Y]); } else for (let i = 0; i < n.length; i += 2) { X = n[i]; Y = n[i + 1]; p.push([X, Y]); } }
+      p.forEach((a, i) => { const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l) { seg.push([a, b, len, l]); len += l; } });
+    }
+    const g = new Float32Array(N * 3), edge = N * .42 | 0; let k = 0;
+    for (let i = 0; i < N; i++) {
+      let u, v;
+      if (i < edge) { const at = i / edge * len; while (k < seg.length - 1 && seg[k][2] + seg[k][3] < at) k++; const [a, b, s0, l] = seg[k], t = (at - s0) / l; u = (a[0] + (b[0] - a[0]) * t - 14) / 100; v = (a[1] + (b[1] - a[1]) * t - 14.5) / 100; wait4[i] = .15 + i / edge * .75; }
+      else { const n = pts[Math.random() * pts.length | 0]; u = (n % q + Math.random()) / q; v = ((n / q | 0) + Math.random()) / q; wait4[i] = .5 + (1 - v) * .55 + Math.random() * .12; }
+      g[i * 3] = u - .5; g[i * 3 + 1] = v - .5; g[i * 3 + 2] = 0;
+    }
+    return g;
+  }
+  /* Le même tracé en vectoriel : il prend le relais à l'instant du verrouillage */
+  const seal = document.createElement('div'); seal.className = 'seal'; seal.setAttribute('aria-hidden', 'true');
+  seal.innerHTML = `<i></i><svg viewBox="14 14.5 100 100"><defs><clipPath id="sealClip"><path d="${EXACT[0]}"/><path d="${EXACT[1]}"/></clipPath></defs><path class="m" d="${EXACT[0]}"/><path class="v" d="${EXACT[1]}"/><g clip-path="url(#sealClip)"><rect class="glint" x="-40" y="0" width="26" height="130"/></g></svg>`;
+  let lk = 0;                          // âge du verrouillage, en secondes
+  const LOCK = 1.9, ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  seal.addEventListener('click', () => { if (B.gl && lk > LOCK + .6) { lk = 0; seal.classList.remove('on'); for (let i = 0; i < N * 2; i++) vel[i] += (Math.random() - .5) * 44; } });
   const cache = {};
   function cloud(name) {
     if (cache[name]) return cache[name];
+    if (name === 'mark') return (cache.mark = exact());
     mx.setTransform(1, 0, 0, 1, 0, 0); mx.clearRect(0, 0, 260, 260); mx.fillStyle = '#fff';
-    if (name === 'mark') {
-      mx.scale(260 / 100, 260 / 100); mx.translate(-14, -14.5);
-      const v = new Path2D(MARK[1][0]); mx.fill(new Path2D(MARK[0][0]));
-      mx.globalCompositeOperation = 'destination-out'; mx.lineWidth = 3.4; mx.stroke(v); mx.fill(v); mx.globalCompositeOperation = 'source-over'; mx.fill(v);
-    } else {
+    {
       const [size, d] = window.VM_ICONS[name]; mx.scale(260 / size, 260 / size); const q = new Path2D(d); mx.fill(q);
       if (size === 256) { mx.lineWidth = 3; mx.strokeStyle = '#fff'; mx.stroke(q); }
     }
@@ -373,7 +398,7 @@ window.VM_FX = (() => {
     for (const [n, c, t, norm, off] of [['a', 2, gl.FLOAT, false, 0], ['tint', 4, gl.UNSIGNED_BYTE, true, 8], ['r', 2, gl.FLOAT, false, 12]]) { const l = gl.getAttribLocation(pprog.p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, c, t, norm, 20, off); }
     gl.uniform2f(u.res, W, H); gl.uniform2f(u.mid, X, Y + size * (small ? .13 : .23)); gl.uniform2f(u.box, h * 528 / 720, h); gl.uniform2f(u.mouse, pt.x, pt.y);
     gl.uniform1f(u.k, B.k); gl.uniform1f(u.p, pnow); gl.uniform1f(u.s, s % 1000); gl.uniform1f(u.turn, turn); gl.uniform1f(u.rad, small ? 60 : 95);
-    gl.uniform1f(u.size, Math.max(1.2, Math.sqrt(h * h * .733 * .5 / PN) * 1.5));
+    gl.uniform1f(u.size, Math.max(1.2, Math.sqrt(h * h * .733 * .5 / PN) * 2.05));
     gl.drawArrays(gl.POINTS, 0, pn);
   }
   if (B.gl) {
@@ -383,7 +408,7 @@ window.VM_FX = (() => {
     };
     try { B.init(); requestAnimationFrame(tick); } catch { B.gl = null; }
   }
-  if (!B.gl) document.documentElement.classList.add('still');
+  if (!B.gl) { document.documentElement.classList.add('still'); const home = document.querySelector('.orbit .emblem'); if (home) { home.append(seal); seal.classList.add('on', 'fixed'); } }
   function tick(now) {
     requestAnimationFrame(tick);
     if (B.lost || document.hidden) { fl = now; return; }
@@ -395,11 +420,27 @@ window.VM_FX = (() => {
     const damp = Math.pow(.82, dt), size = on ? Math.min(rc.width, rc.height) : 0, X = on ? rc.left + rc.width / 2 : 0, Y = on ? rc.top + rc.height / 2 : 0, R = small ? 60 : 95;
     // Pendant le portrait, l'emblème se resserre et se pose sur le buste
     pnow = pgoal && pn ? Math.min(1, pnow + dt / 105) : Math.max(0, pnow - dt / 62);
-    const pin = pnow * pnow * (3 - 2 * pnow), ES = size * (1 - pin * .66), EY = Y + size * pin * (small ? .52 : .6), EX = X + size * pin * .04;
+    const pin = pnow * pnow * (3 - 2 * pnow), mark = on && current === 'mark', EY = Y + size * pin * (small ? .52 : .6), EX = X + size * pin * .04;
+    // Verrouillage : orbite, départ ordonné le long du tracé, impact, puis immobilité
+    if (mark) lk += dt * .0167; else lk = 0;
+    const hit = lk - LOCK, grip = mark ? ease(1.55, LOCK, lk) : 0;
+    const stamp = !mark ? 1 : hit < 0 ? 1 + .1 * ease(1.35, LOCK, lk) : 1 + .1 * Math.exp(-hit * 7.5) * Math.cos(hit * 23);
+    const ES = size * (1 - pin * .66) * stamp, veil = grip * (1 - ease(0, .5, hit) * .9);
+    if (mark) {
+      if (seal.parentNode !== slot) slot.append(seal);
+      if (hit >= 0 && !seal.classList.contains('on')) { seal.classList.add('on'); for (let i = N; i < T; i++) { const dx = pos[i * 2] - X, dy = pos[i * 2 + 1] - Y, l = Math.hypot(dx, dy) + 1, f = 26 * Math.exp(-l / (size * 1.6)); vel[i * 2] += dx / l * f; vel[i * 2 + 1] += dy / l * f; } }
+      seal.style.width = seal.style.height = size + 'px'; seal.style.opacity = ease(1.72, LOCK, lk);
+      seal.style.transform = `translate(-50%, -50%) translate(${EX - X}px, ${EY - Y}px) scale(${ES / size})`; seal.classList.toggle('worn', pin > .5);
+    } else if (seal.style.opacity !== '0') { seal.style.opacity = 0; seal.classList.remove('on', 'worn'); }
     const s16 = Math.sin(s * 1.6), c16 = Math.cos(s * 1.6), ringOn = on && slot.dataset.emblem === 'ring', ringK = ringOn ? +(slot.dataset.ring || .86) : 0;
     for (let i = 0; i < T; i++) {
       const a = i * 2, r1 = rnd[a], r2 = rnd[a + 1]; let gx, gy, al, st;
-      if (on && i < N) {
+      if (mark && i < N) {
+        const w = lk - wait4[i] - r1 * .08; gx = EX + goal[i * 3] * ES; gy = EY + goal[i * 3 + 1] * ES;
+        if (w < 0) { const g = r2 * 6.283 + lk * (2.4 + r1 * 1.4), q = size * (.62 + r1 * .5) * (1 - ease(0, 1, lk) * .18); gx = X + Math.cos(g) * q; gy = Y + Math.sin(g) * q * .92; st = .045; al = .5; }
+        else { st = .06 + .3 * ease(0, .55, w); al = .55 + r2 * .45; }
+        if (grip > 0) { const f = Math.min(1, grip * .5 * dt); pos[a] += (gx - pos[a]) * f; pos[a + 1] += (gy - pos[a + 1]) * f; vel[a] *= 1 - f; vel[a + 1] *= 1 - f; al *= hit > 0 ? veil + .08 : 1; }
+      } else if (on && i < N) {
         const x = goal[i * 3], y = goal[i * 3 + 1], z = goal[i * 3 + 2], zz = x * sy + z * cy, per = 1 / (1 - zz * .35);
         const br = (s16 * bc[i] + c16 * bs[i]) * .0035;
         gx = EX + (x * cy - z * sy + br) * ES * per; gy = EY + (y + zz * tilt + br) * ES * per;
@@ -416,7 +457,7 @@ window.VM_FX = (() => {
       let vx = vel[a], vy = vel[a + 1];
       vx += (gx - pos[a]) * st * dt; vy += (gy - pos[a + 1]) * st * dt;
       const dx = pos[a] - pt.x, dy = pos[a + 1] - pt.y, d2 = dx * dx + dy * dy;
-      if (d2 < R * R) { const f = (1 - Math.sqrt(d2) / R) * 5 * dt / Math.sqrt(d2 + 1); vx += dx * f; vy += dy * f; }
+      if (d2 < R * R && !(grip > .5 && i < N)) { const f = (1 - Math.sqrt(d2) / R) * 5 * dt / Math.sqrt(d2 + 1); vx += dx * f; vy += dy * f; }
       vx *= damp; vy *= damp; vel[a] = vx; vel[a + 1] = vy; pos[a] += vx * dt; pos[a + 1] += vy * dt;
       const o = i * 4; out[o] = pos[a]; out[o + 1] = pos[a + 1]; out[o + 2] += (al - out[o + 2]) * .08 * dt; out[o + 3] = (Math.abs(vx) + Math.abs(vy)) * .09;
     }
@@ -431,7 +472,7 @@ window.VM_FX = (() => {
     gl.drawArrays(gl.POINTS, 0, T);
   }
   const FIELD = {
-    show(name) { if (!B.gl || name === current || (name !== 'mark' && !window.VM_ICONS[name])) return; current = name; goal.set(cloud(name)); },
+    show(name) { if (!B.gl || name === current || (name !== 'mark' && !window.VM_ICONS[name])) return; if (current === 'mark') for (let i = 0; i < N * 2; i++) vel[i] += (Math.random() - .5) * 30; current = name; lk = 0; seal.classList.remove('on'); goal.set(cloud(name)); },
     at(el) { slot = el; },
     portrait(yes) { loadPortrait(); pgoal = yes ? 1 : 0; return pn > 0; },
     burst(p = 16) { for (let i = 0; i < N * 2; i++) vel[i] += (Math.random() - .5) * p; }
