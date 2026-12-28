@@ -183,11 +183,12 @@ $('tabs').addEventListener('keydown', e => { const end = { Home: 0, End: S.lengt
   const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); pickCraft((state.craft + (document.documentElement.dir === 'rtl' ? -d : d) + S.length) % S.length); });
 
 /* ── Pages ── */
-const PAGES = ['home', 'formats', 'news', 'planner', 'services', 'studio', 'method', 'contact'];
-const LABEL = { home: 'navHome', formats: 'navFormats', news: 'navNews', planner: 'navPlan', services: 'navServices', studio: 'navStudio', method: 'navMethod', contact: 'navContact' };
+let CLUB = null;
+const PAGES = ['home', 'formats', 'news', 'planner', 'services', 'studio', 'club', 'method', 'contact'];
+const LABEL = { home: 'navHome', formats: 'navFormats', news: 'navNews', planner: 'navPlan', services: 'navServices', studio: 'navStudio', club: 'navClub', method: 'navMethod', contact: 'navContact' };
 const view = $('view'), pageEl = p => view.querySelector(`[data-page="${p}"]`);
 function meta() { const s = window.VM_SEO[state.page][state.lang]; document.title = s.title; document.querySelector('meta[name=description]').content = s.desc; }
-function anchor() { const el = pageEl(state.page).querySelector('[data-emblem]'); FIELD.at(el); if (el) FIELD.show(el.dataset.icon); }
+function anchor() { const el = pageEl(state.page).querySelector('[data-emblem]'); FIELD.at(el); if (el) FIELD.show(el.dataset.icon); if (state.page === 'club') CLUB?.open(); }
 function mount(p) {
   state.page = p;
   all('.page', view).forEach(s => { s.hidden = s.dataset.page !== p; });
@@ -213,8 +214,10 @@ for (const [on, off] of [['pointerover', 'pointerleave'], ['focusin', 'focusout'
   $('portals').addEventListener(on, e => { const a = e.target.closest('a'); if (a) { FIELD.portrait(false); FIELD.show(a.dataset.to); idle = performance.now(); } });
   $('portals').addEventListener(off, () => FIELD.show('mark'));
 }
+let idle = performance.now() - 4000;
+CLUB = window.VM_CLUB({ $, all, esc, icon, FX, FIELD, lang: () => state.lang, page: () => state.page, hold: ms => { idle = performance.now() + ms - 4000; } });
 /* Au repos : le monogramme se forme, le portrait apparaît derrière lui, tous deux se dispersent vers une plateforme */
-let idle = performance.now() - 4000, beat = 0, turnOf = 0;
+let beat = 0, turnOf = 0;
 FIELD.portrait(false);
 if (!calm) (function scene() {
   let wait = 3400;
@@ -280,7 +283,7 @@ function render() {
     const row = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd');
     a.textContent = x.lk[k]; b.textContent = v; row.append(a, b); info.append(row);
   }
-  showPlatform(); drawPlan();
+  showPlatform(); drawPlan(); $('spellIn').placeholder = x.spell; CLUB?.paint();
 }
 $('langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.lang === state.lang) return; FX.swap(view, () => { state.lang = b.dataset.lang; render(); }, { dur: 1100 }); });
 $('craft').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; $('f-service').value = b.dataset.s; save(); goForm(); });

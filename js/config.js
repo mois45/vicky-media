@@ -6,6 +6,9 @@
 window.VM_CONFIG = {
   email: 'contact@vicky-media.com',
 
+  // Serveur des comptes et des publications (dossier « server »)
+  api: 'https://club.vicky-media.workers.dev',
+
   // Numéro WhatsApp au format international, chiffres seuls (ex. 33612345678)
   whatsapp: '',
 

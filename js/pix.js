@@ -88,6 +88,7 @@ window.VM_PIX = (() => {
     zone.addEventListener('pointerenter', () => { it.over = true; wake(); });
     zone.addEventListener('pointerdown', () => { it.over = true; wake(); });
     for (const n of ['pointerleave', 'pointercancel']) zone.addEventListener(n, () => { it.over = false; });
+    zone.addEventListener('focus', () => { if (zone.matches(':focus-visible')) { it.over = true; wake(); } }); zone.addEventListener('blur', () => { it.over = false; wake(); });
     zone.addEventListener('click', pin);
     zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pin(); } });
   }

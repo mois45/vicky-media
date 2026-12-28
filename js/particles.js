@@ -314,6 +314,16 @@ window.VM_FX = (() => {
   let lk = 0;                          // âge du verrouillage, en secondes
   const LOCK = 1.9, ease = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   seal.addEventListener('click', () => { if (B.gl && lk > LOCK + .6) { lk = 0; seal.classList.remove('on'); for (let i = 0; i < N * 2; i++) vel[i] += (Math.random() - .5) * 44; } });
+  /* Un nom écrit par le visiteur, tracé dans la police du site */
+  function word(text) {
+    const q = 1200, h = 360, x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.canvas.width = q; x.canvas.height = h;
+    const ar = /[\u0600-\u06ff]/.test(text), f = s => `${ar ? 600 : 500} ${s}px ${ar ? 'Reem, PlexAr' : 'Bodoni, serif'}`; let s = 260; x.font = f(s); s = Math.min(s, s * (q - 40) / x.measureText(text).width); x.font = f(s);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = ar ? 'rtl' : 'ltr'; x.fillText(text, q / 2, h / 2, q - 20);
+    const px = x.getImageData(0, 0, q, h).data, pts = []; for (let i = 0; i < q * h; i++) if (px[i * 4 + 3] > 140) pts.push(i);
+    const g = new Float32Array(N * 3); if (!pts.length) return null;
+    for (let i = 0; i < N; i++) { const n = pts[Math.random() * pts.length | 0]; g[i * 3] = ((n % q + Math.random()) / q - .5) * 1.45; g[i * 3 + 1] = (((n / q | 0) + Math.random()) / q - h / q / 2) * 1.45; g[i * 3 + 2] = 0; }
+    return g;
+  }
   const cache = {};
   function cloud(name) {
     if (cache[name]) return cache[name];
@@ -416,7 +426,7 @@ window.VM_FX = (() => {
     const s = now / 1000, W = B.w, H = B.h;
     const rc = slot?.isConnected ? slot.getBoundingClientRect() : null, on = rc && rc.width > 0 && rc.bottom > -60 && rc.top < H + 60;
     turn += ((Math.sin(s * .5) * .3 + pt.tx * .7) - turn) * .05 * dt;
-    const cy = Math.cos(turn), sy = Math.sin(turn), tilt = pt.ty * .25;
+    const flat = current === 'word' ? .25 : 1, cy = Math.cos(turn * flat), sy = Math.sin(turn * flat), tilt = pt.ty * .25;
     const damp = Math.pow(.82, dt), size = on ? Math.min(rc.width, rc.height) : 0, X = on ? rc.left + rc.width / 2 : 0, Y = on ? rc.top + rc.height / 2 : 0, R = small ? 60 : 95;
     // Pendant le portrait, l'emblème se resserre et se pose sur le buste
     pnow = pgoal && pn ? Math.min(1, pnow + dt / 105) : Math.max(0, pnow - dt / 62);
@@ -474,6 +484,10 @@ window.VM_FX = (() => {
   const FIELD = {
     show(name) { if (!B.gl || name === current || (name !== 'mark' && !window.VM_ICONS[name])) return; if (current === 'mark') for (let i = 0; i < N * 2; i++) vel[i] += (Math.random() - .5) * 30; current = name; lk = 0; seal.classList.remove('on'); goal.set(cloud(name)); },
     at(el) { slot = el; },
+    write(text) {
+      if (!B.gl || !text) return;
+      document.fonts.load(/[\u0600-\u06ff]/.test(text) ? '600 40px Reem' : '500 40px Bodoni', text).catch(() => {}).then(() => { const g = word([...text].slice(0, 24).join('')); if (!g) return; current = 'word'; lk = 0; seal.classList.remove('on'); goal.set(g); });
+    },
     portrait(yes) { loadPortrait(); pgoal = yes ? 1 : 0; return pn > 0; },
     burst(p = 16) { for (let i = 0; i < N * 2; i++) vel[i] += (Math.random() - .5) * p; }
   };
