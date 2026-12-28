@@ -62,7 +62,7 @@ window.VM_FX = (() => {
     if (hide && (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth)) return;
     if (el !== root && r.height && (r.top > innerHeight + 40 || (r.bottom < -40 && !el.children.length))) return;
     if (el !== root && el.classList.contains('wait')) return;
-    const op = el === root ? 1 : +cs.opacity;
+    const op = el === root || 'pix' in el.dataset ? 1 : +cs.opacity;
     if (op < .04) return;
     sx.save();
     sx.globalAlpha *= op;

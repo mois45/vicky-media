@@ -15,7 +15,7 @@ const store = {
 /* Espaces insécables de la typographie française */
 const nb = s => s.replace(/ ([:»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/ ([;?!])/g, '\u202f$1').replace(/(\d) (\d{3})\b/g, '$1\u202f$2');
 const fine = (o, inside) => { for (const k in o) { const on = inside || k === 'fr'; if (typeof o[k] === 'string') { if (on) o[k] = nb(o[k]); } else if (o[k] && typeof o[k] === 'object') fine(o[k], on); } };
-for (const o of [T, G, K, S, STEPS, window.VM_SPECS, window.VM_CRAFT, window.VM_FAQ, window.VM_GLOSSARY, window.VM_NOTICE, window.VM_NEWS]) fine(o, false);
+for (const o of [T, G, K, S, STEPS, window.VM_SPECS, window.VM_CRAFT, window.VM_FAQ, window.VM_GLOSSARY, window.VM_NOTICE, window.VM_ALGO.steps, window.VM_ALGO.platforms, window.VM_NEWS]) fine(o, false);
 
 /* ── État ── */
 const saved = store.get('vm3') || {};
@@ -37,7 +37,8 @@ const save = () => restored && store.set('vm3', { lang: state.lang, goal: state.
 /* ── Scène : le cadre prend le format de la plateforme ── */
 const VISUALS = [
   { src: 'assets/portrait.jpg', w: 1098, h: 1488, fx: .72, fy: .40, wy: .33, zoom: 1.3 },
-  { src: 'assets/horizon.jpg',  w: 1110, h: 1243, fx: .56, fy: .42, wy: .36, zoom: 1.02 }
+  { src: 'assets/horizon.jpg',  w: 1110, h: 1243, fx: .56, fy: .42, wy: .36, zoom: 1.02 },
+  { src: 'assets/scene-camera.webp', w: 1280, h: 960, fx: .5, fy: .5, wy: .5, zoom: 1.05 }
 ];
 const uiFor = p => {
   const x = t(), who = `<div class="who"><img src="assets/mark.svg" alt="">${x.adName}</div>`, cap = `<div class="cap"><b>${x.adText}</b></div>`;
@@ -98,9 +99,9 @@ $('own').addEventListener('change', async e => {
   const old = ownUrl; ownUrl = url;
   $('mine').hidden = false; $('mine').firstElementChild.src = url;
   frame.querySelector('img').removeAttribute('src');
-  VISUALS[2] = { src: url, w: im.naturalWidth, h: im.naturalHeight, fx: .5, fy: .42, wy: .42, zoom: 1 };
+  VISUALS[3] = { src: url, w: im.naturalWidth, h: im.naturalHeight, fx: .5, fy: .42, wy: .42, zoom: 1 };
   frame.querySelector('img').src = url; await frame.querySelector('img').decode().catch(() => {});
-  reframe(() => { state.visual = 2; }); if (old) URL.revokeObjectURL(old);
+  reframe(() => { state.visual = 3; }); if (old) URL.revokeObjectURL(old);
 });
 
 /* ── Actualités ── */
@@ -166,12 +167,15 @@ const goForm = () => { location.hash = 'contact'; };
 $('planSend').addEventListener('click', () => { state.attached = true; if (!$('f-service').value) $('f-service').value = '5'; drawPlan(); goForm(); });
 $('detach').addEventListener('click', () => { state.attached = false; drawPlan(); $('f-message').focus(); });
 
+/* ── Images de campagne ── */
+const scene = n => `<img class="scene" src="assets/scene-${n}.webp" alt="${esc(window.VM_ALGO.scenes[n][['fr', 'en', 'ar'].indexOf(state.lang)])}" width="1280" height="960">`;
+
 /* ── Expertises ── */
 function drawCraft() {
   const x = t(), L = state.lang, s = S[state.craft], c = window.VM_CRAFT[s.icon][L];
   $('tabs').innerHTML = S.map((q, i) => `<button type="button" role="tab" id="tab${i}" aria-controls="craft" aria-selected="${i === state.craft}" tabindex="${i === state.craft ? 0 : -1}" data-n="${i}">${icon(q.icon)}${q[L][0]}</button>`).join('');
   $('craft').setAttribute('aria-labelledby', 'tab' + state.craft);
-  $('craft').innerHTML = `<div><h2>${s[L][0]}</h2><p class="lead">${esc(c.intro)}</p><h3>${x.prepare}</h3><ul class="ticks">${c.prepare.map(q => `<li>${icon('check')}${esc(q)}</li>`).join('')}</ul><button type="button" class="btn" data-s="${state.craft}">${x.servBtn}</button></div><ol>${c.steps.map(q => `<li><b>${esc(q.t)}</b>${esc(q.d)}</li>`).join('')}</ol>`;
+  $('craft').innerHTML = `<div>${scene(s.icon)}<h2>${s[L][0]}</h2><p class="lead">${esc(c.intro)}</p><h3>${x.prepare}</h3><ul class="ticks">${c.prepare.map(q => `<li>${icon('check')}${esc(q)}</li>`).join('')}</ul><button type="button" class="btn" data-s="${state.craft}">${x.servBtn}</button></div><ol>${c.steps.map(q => `<li><b>${esc(q.t)}</b>${esc(q.d)}</li>`).join('')}</ol>`;
 }
 const pickCraft = i => { if (i === state.craft) return; FX.swap($('craft'), () => { state.craft = i; $('servEmblem').dataset.icon = S[i].icon; drawCraft(); }, { dur: 950 }); $('tab' + i).focus({ preventScroll: true }); FIELD.show(S[i].icon); };
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickCraft(+b.dataset.n); });
@@ -189,7 +193,7 @@ function mount(p) {
   all('.page', view).forEach(s => { s.hidden = s.dataset.page !== p; });
   document.body.classList.toggle('at-home', p === 'home');
   all('a', $('dock')).forEach(a => { a.hash === '#' + p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  scrollTo(0, 0); meta(); if (p === 'formats') showPlatform();
+  scrollTo(0, 0); meta(); if (p === 'formats') showPlatform(); window.VM_PIX.scan();
 }
 function go(p, first) {
   FIELD.portrait(false);
@@ -214,7 +218,7 @@ let idle = performance.now() - 4000, beat = 0, turnOf = 0;
 FIELD.portrait(false);
 if (!calm) (function scene() {
   let wait = 3400;
-  if (state.page === 'home' && !document.hidden && performance.now() - idle >= 4000) {
+  if (state.page === 'home' && scrollY < innerHeight * .8 && !document.hidden && performance.now() - idle >= 4000) {
     if (beat === 0) { FIELD.show('mark'); FIELD.portrait(false); }
     else if (beat === 1) { FIELD.show('mark'); if (FIELD.portrait(true)) wait = 8200; else beat = 0; }
     else { FIELD.portrait(false); FIELD.show(P[turnOf++ % P.length].id); wait = 3000; }
@@ -228,6 +232,22 @@ const BLOCKS = '.feed article, .gloss div, .faq details, .steps li, .sub, .board
 const seen = calm ? null : new IntersectionObserver(es => { const on = es.filter(e => e.isIntersecting); on.forEach(e => { seen.unobserve(e.target); if (e.target.classList.contains('wait')) FX.form(e.target, { share: .3 / on.length }); }); }, { rootMargin: '0px 0px -6% 0px' });
 function reveal(list) { if (!seen || !FX.live()) return; list.forEach(el => { if (el.getBoundingClientRect().top > innerHeight * .94) { el.classList.add('wait'); seen.observe(el); } }); }
 function arm(root) { reveal(all(BLOCKS, root)); }
+
+/* ── Accueil : l'algorithme expliqué ── */
+const A = window.VM_ALGO; let algoP = 'tiktok', algoStep = 0;
+$('algoRail').innerHTML = P.map(p => `<button type="button" data-p="${p.id}" aria-label="${p.name}">${icon(p.id)}<span>${p.name}</span></button>`).join('');
+function drawAlgo() {
+  const x = t(), a = A.platforms[algoP], [keys, line] = a[state.lang], name = P.find(p => p.id === algoP).name;
+  all('button', $('algoRail')).forEach(b => pressed(b, b.dataset.p === algoP));
+  $('algoNote').innerHTML = `<div><h3><bdi>${name}</bdi></h3><ul>${keys.map(k => `<li>${k}</li>`).join('')}</ul></div><div><p>${esc(line)}</p><p class="algo-links"><a class="src" href="#formats" data-fmt="${algoP}">${x.algoFmt}</a><a class="src" href="${a.src}" target="_blank" rel="noopener">${x.algoSrc} ${icon('ext')}</a><a class="src" href="${a.ads}" target="_blank" rel="noopener">${x.algoAds} ${icon('ext')}</a></p></div>`;
+}
+const stageShow = () => window.VM_STAGE.set(algoStep, algoP);
+$('algoRail').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.p === algoP) return; FX.swap($('algoNote'), () => { algoP = b.dataset.p; drawAlgo(); }, { dur: 800, share: .35, amp: 70 }); stageShow(); });
+$('algoNote').addEventListener('click', e => { const a = e.target.closest('[data-fmt]'); if (a) state.shown = a.dataset.fmt; });
+const stepIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; algoStep = +e.target.dataset.n; all('li', $('algoSteps')).forEach(l => l.classList.toggle('on', l === e.target)); stageShow(); }), { rootMargin: matchMedia('(max-width:980px)').matches ? '-68% 0px -31% 0px' : '-49% 0px -50% 0px' });
+/* La barre des pages revient dès que l'accueil défile */
+const homeBar = () => document.body.classList.toggle('at-home', state.page === 'home' && scrollY < innerHeight * .55);
+addEventListener('scroll', homeBar, { passive: true });
 
 /* ── Langue ── */
 function render() {
@@ -245,7 +265,12 @@ function render() {
   $('faq').innerHTML = window.VM_FAQ.map(q => `<details><summary>${esc(q[L].q)}${icon('plus')}</summary><p>${esc(q[L].a)}</p></details>`).join('');
   $('gloss').innerHTML = window.VM_GLOSSARY.map(g => `<div><dt>${esc(typeof g.term === 'string' ? g.term : g.term[L])}</dt><dd>${esc(g[L])}</dd></div>`).join('');
   $('notice').textContent = window.VM_NOTICE[L];
-  drawCraft(); drawNews();
+  drawCraft(); drawNews(); drawAlgo();
+  $('algoSteps').innerHTML = A.steps.map((s, i) => `<li data-n="${i}" class="${i === algoStep ? 'on' : ''}"><h3>${s[L][0]}</h3><p>${s[L][1]}</p></li>`).join('');
+  stepIO.disconnect(); all('li', $('algoSteps')).forEach(l => stepIO.observe(l)); stageShow();
+  $('gallery').innerHTML = S.map(s => `<figure>${scene(s.icon)}<figcaption>${s[L][0]}</figcaption></figure>`).join('');
+  all('[data-scene]').forEach(im => { im.alt = A.scenes[im.dataset.scene][['fr', 'en', 'ar'].indexOf(L)]; });
+  window.VM_PIX.label(x.pinLabel);
   const sel = $('f-service'), keep = sel.value;
   sel.innerHTML = `<option value="">${x.choose}</option>` + S.map((s, i) => `<option value="${i}">${s[L][0]}</option>`).join('') + `<option value="all">${x.other}</option>`;
   sel.value = keep;
