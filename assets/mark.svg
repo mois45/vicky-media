@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Vicky Media">
-<rect width="128" height="128" rx="8" fill="#2c0a14"/>
-<path fill="#f0dcae" d="M22 30H43L65 73 88 30H107V33H101V95H108V98H82V95H89V44L64 88H61L36 42V95H43V98H20V95H27V33H22Z"/>
-<path d="M16 21H47V24H39L65 83 92 24H82V21H112V24H103L67 108H62L27 24H16Z" fill="#d9b36c" stroke="#2c0a14" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+<rect width="128" height="128" rx="8" fill="#573443"/>
+<path fill="#fbf3ee" d="M22 30H43L65 73 88 30H107V33H101V95H108V98H82V95H89V44L64 88H61L36 42V95H43V98H20V95H27V33H22Z"/>
+<path d="M16 21H47V24H39L65 83 92 24H82V21H112V24H103L67 108H62L27 24H16Z" fill="#e3c9bd" stroke="#573443" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
 </svg>

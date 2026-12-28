@@ -5,6 +5,7 @@
    FX.swap(element, change)  l'élément se disperse en particules, change,
                              puis se reforme à l'endroit exact
    FX.form(element)          l'élément apparaît en se formant
+   FIELD.portrait(oui)       le portrait se forme derrière l'emblème, ou se disperse
    FIELD.show(nom)           l'emblème vivant prend la forme d'une icône
 
    Les canevas suivent la densité réelle de l'écran, jusqu'à 3840 px (4K).
@@ -86,7 +87,7 @@ window.VM_FX = (() => {
   }
   function picture(im, r, cs) {
     if (!im.complete || !im.naturalWidth || !r.width) return;
-    if (noPics) { const g = sx.createLinearGradient(0, r.top, 0, r.bottom); g.addColorStop(0, '#d98a4a'); g.addColorStop(1, '#5c1828'); sx.fillStyle = g; sx.fillRect(r.left, r.top, r.width, r.height); return; }
+    if (noPics) { const g = sx.createLinearGradient(0, r.top, 0, r.bottom); g.addColorStop(0, '#e6c9cc'); g.addColorStop(1, '#8c5a6b'); sx.fillStyle = g; sx.fillRect(r.left, r.top, r.width, r.height); return; }
     const iw = im.naturalWidth, ih = im.naturalHeight;
     let x = 0, y = 0, w = iw, h = ih;
     if (cs.objectFit === 'cover') {
@@ -170,7 +171,7 @@ window.VM_FX = (() => {
     q += (vec2(cos(g), sin(g)) * (.25 + r.y) + away * .55) * m * amp;
     q += vec2(sin(q.y * .011 + p * 5.), cos(q.x * .011 + p * 4.)) * m * amp * .32;
     vec4 mixc = mix(ca, cb, smoothstep(.38, .62, e));
-    vec3 spark = r.y > .8 ? vec3(1., .38, .26) : vec3(1., .9, .72);
+    vec3 spark = r.y > .7 ? vec3(.5, .59, .74) : vec3(.7, .45, .53);
     c = vec4(mix(mixc.rgb, spark, m * .42), mixc.a * fade * (1. - m * .25));
     gl_Position = vec4(q.x / res.x * 2. - 1., 1. - q.y / res.y * 2., 0., 1.);
     gl_PointSize = max(1., mix(sa, sb, e) * k * mix(1.12, .5 + r.y * .8, m));
@@ -310,17 +311,74 @@ window.VM_FX = (() => {
   let slot = null, fprog, fbuf, turn = 0, fl = 0, current = '';
   const bs = new Float64Array(T), bc = new Float64Array(T);
   for (let i = 0; i < T; i++) { bs[i] = Math.sin(rnd[i * 2] * 40); bc[i] = Math.cos(rnd[i * 2] * 40); }
-  const FV = `attribute vec4 d; attribute vec2 r; uniform vec2 res; uniform float k, big; varying vec4 c;
+  const FV = `attribute vec4 d; attribute vec2 r; uniform vec2 res; uniform float k, big, pin; varying vec4 c;
   void main(){ gl_Position = vec4(d.x / res.x * 2. - 1., 1. - d.y / res.y * 2., 0., 1.);
     float hot = clamp(d.w, 0., 1.);
-    vec3 base = r.x > .93 ? vec3(1., .38, .26) : mix(vec3(.85, .7, .42), vec3(.97, .88, .7), r.y);
-    c = vec4(mix(base, vec3(1., .5, .36), hot * .7), d.z);
+    vec3 base = r.x > .86 ? vec3(.46, .56, .72) : mix(vec3(.34, .2, .27), vec3(.69, .43, .5), r.y);
+    base = mix(base, vec3(1., .96, .94), pin);   // sur le buste, l'emblème devient clair
+    c = vec4(mix(base, vec3(.72, .5, .6), hot * .6), d.z);
     gl_PointSize = max(1., (big + r.y * big * .7 + hot * .8) * k); }`;
   const FF = `precision mediump float; varying vec4 c; void main(){ float s = 1. - smoothstep(.28, .5, length(gl_PointCoord - .5)); gl_FragColor = vec4(c.rgb, 1.) * c.a * s; }`;
   let rbuf;
+
+  /* Portrait : chaque particule porte la couleur du point de la photo où elle se pose */
+  const PV = `attribute vec2 a; attribute vec4 tint; attribute vec2 r; uniform vec2 res, mid, box, mouse; uniform float k, p, s, turn, size, rad; varying vec4 c;
+  void main(){
+    float t = clamp((p - r.x * .38) / .62, 0., 1.), e = t * t * (3. - 2. * t), m = sin(3.14159 * e);
+    float depth = 1. - abs(a.x - .5) * 1.6;
+    vec2 home = mid + (a - .5) * box; home.x += turn * depth * box.x * .09;
+    home += vec2(sin(s * 1.3 + r.x * 40.), cos(s * 1.1 + r.y * 40.)) * .7;
+    float g = r.y * 6.2832 + s * .12 + r.x * 3.;
+    vec2 far = mid + vec2(cos(g) * res.x * .62, sin(g) * res.y * .62) * (.35 + r.x * .9);
+    vec2 q = mix(far, home, e);
+    q += vec2(sin(q.y * .012 + s), cos(q.x * .012 + s)) * m * 60.;
+    vec2 d = q - mouse; float l = length(d); q += d / max(l, 1.) * pow(max(0., 1. - l / rad), 2.) * 46.;
+    vec3 spark = r.y > .7 ? vec3(.52, .6, .74) : vec3(.72, .48, .55);
+    c = vec4(mix(tint.rgb, spark, (1. - e) * .8), tint.a * smoothstep(0., .3, t));
+    gl_Position = vec4(q.x / res.x * 2. - 1., 1. - q.y / res.y * 2., 0., 1.);
+    gl_PointSize = max(1., size * k * (.8 + r.y * .45));
+  }`;
+  // Étalonnage doux du portrait : prune, rose poudré, ivoire
+  const TONE = [[104, 78, 94], [198, 158, 157], [252, 238, 232]];
+  const PN = small ? 34000 : B.cv.width > 3000 ? 130000 : 80000;
+  let pprog, pbuf, pdata = null, pn = 0, pgoal = 0, pnow = 0, asked = false;
+  function loadPortrait() {
+    if (asked || !B.gl) return; asked = true;
+    const im = new Image(); im.src = 'assets/portrait-particules.webp';
+    im.decode().then(() => {
+      const c = document.createElement('canvas'), w = c.width = im.naturalWidth, h = c.height = im.naturalHeight, x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(im, 0, 0); const px = x.getImageData(0, 0, w, h).data;
+      // Plus de particules là où la lumière accroche : visage, cheveux, bijoux
+      const lum = i => (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11) / 255, acc = new Float32Array(w * h); let sum = 0;
+      for (let y = 1; y < h - 1; y++) for (let q = 1; q < w - 1; q++) {
+        const n = y * w + q, i = n * 4, al = px[i + 3] / 255; if (al > .04) { const l = lum(i); sum += al * (.7 + Math.min(.75, l * 1.6) + Math.min(.8, (Math.abs(l - lum(i + 4)) + Math.abs(l - lum(i + w * 4))) * 7)); } acc[n] = sum;
+      }
+      for (let n = 1; n < acc.length; n++) if (acc[n] < acc[n - 1]) acc[n] = acc[n - 1];
+      const f = new Float32Array(PN * 5), u = new Uint8Array(f.buffer); let n = 0;
+      for (let j = 0; j < PN; j++) {
+        const want = (j + Math.random()) / PN * sum; while (n < acc.length - 1 && acc[n] < want) n++;
+        const i = n * 4, l = lum(i), o = j * 5, t = Math.min(1, l * 1.55);
+        f[o] = (n % w + Math.random()) / w; f[o + 1] = (Math.floor(n / w) + Math.random()) / h;
+        for (let q = 0; q < 3; q++) u[o * 4 + 8 + q] = Math.min(255, px[i + q] * 1.25 * .14 + (t < .5 ? TONE[0][q] + (TONE[1][q] - TONE[0][q]) * t * 2 : TONE[1][q] + (TONE[2][q] - TONE[1][q]) * (t * 2 - 1)) * .86);
+        u[o * 4 + 11] = px[i + 3] * .94;
+        f[o + 3] = Math.random(); f[o + 4] = Math.random();
+      }
+      pdata = f; sendPortrait();
+    }).catch(() => { /* photo illisible (ouverture en file://) : l'emblème reste seul */ });
+  }
+  function sendPortrait() { const gl = B.gl; if (!pdata || B.lost) return; pbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, pdata, gl.STATIC_DRAW); pn = PN; }
+  function drawPortrait(s, W, H, X, Y, size) {
+    const gl = B.gl, u = pprog.u, h = size * (small ? 1.6 : 2);
+    gl.useProgram(pprog.p); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf);
+    for (const [n, c, t, norm, off] of [['a', 2, gl.FLOAT, false, 0], ['tint', 4, gl.UNSIGNED_BYTE, true, 8], ['r', 2, gl.FLOAT, false, 12]]) { const l = gl.getAttribLocation(pprog.p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, c, t, norm, 20, off); }
+    gl.uniform2f(u.res, W, H); gl.uniform2f(u.mid, X, Y + size * (small ? .13 : .23)); gl.uniform2f(u.box, h * 528 / 720, h); gl.uniform2f(u.mouse, pt.x, pt.y);
+    gl.uniform1f(u.k, B.k); gl.uniform1f(u.p, pnow); gl.uniform1f(u.s, s % 1000); gl.uniform1f(u.turn, turn); gl.uniform1f(u.rad, small ? 60 : 95);
+    gl.uniform1f(u.size, Math.max(1.2, Math.sqrt(h * h * .733 * .5 / PN) * 1.5));
+    gl.drawArrays(gl.POINTS, 0, pn);
+  }
   if (B.gl) {
     B.init = () => {
-      const gl = B.gl; fprog = program(gl, FV, FF); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const gl = B.gl; fprog = program(gl, FV, FF); pprog = program(gl, PV, FF); sendPortrait(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       fbuf = gl.createBuffer(); rbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, rbuf); gl.bufferData(gl.ARRAY_BUFFER, rnd, gl.STATIC_DRAW);
     };
     try { B.init(); requestAnimationFrame(tick); } catch { B.gl = null; }
@@ -335,13 +393,16 @@ window.VM_FX = (() => {
     turn += ((Math.sin(s * .5) * .3 + pt.tx * .7) - turn) * .05 * dt;
     const cy = Math.cos(turn), sy = Math.sin(turn), tilt = pt.ty * .25;
     const damp = Math.pow(.82, dt), size = on ? Math.min(rc.width, rc.height) : 0, X = on ? rc.left + rc.width / 2 : 0, Y = on ? rc.top + rc.height / 2 : 0, R = small ? 60 : 95;
+    // Pendant le portrait, l'emblème se resserre et se pose sur le buste
+    pnow = pgoal && pn ? Math.min(1, pnow + dt / 105) : Math.max(0, pnow - dt / 62);
+    const pin = pnow * pnow * (3 - 2 * pnow), ES = size * (1 - pin * .66), EY = Y + size * pin * (small ? .52 : .6), EX = X + size * pin * .04;
     const s16 = Math.sin(s * 1.6), c16 = Math.cos(s * 1.6), ringOn = on && slot.dataset.emblem === 'ring', ringK = ringOn ? +(slot.dataset.ring || .86) : 0;
     for (let i = 0; i < T; i++) {
       const a = i * 2, r1 = rnd[a], r2 = rnd[a + 1]; let gx, gy, al, st;
       if (on && i < N) {
         const x = goal[i * 3], y = goal[i * 3 + 1], z = goal[i * 3 + 2], zz = x * sy + z * cy, per = 1 / (1 - zz * .35);
         const br = (s16 * bc[i] + c16 * bs[i]) * .0035;
-        gx = X + (x * cy - z * sy + br) * size * per; gy = Y + (y + zz * tilt + br) * size * per;
+        gx = EX + (x * cy - z * sy + br) * ES * per; gy = EY + (y + zz * tilt + br) * ES * per;
         al = .42 + r2 * .5 + zz * .5; st = .035 + r1 * .06;
       } else if (ringOn && i % 3 === 0) {
         const g = r1 * 6.283 + s * (.08 + r2 * .1) * (i % 2 ? 1 : -1), q = size * (.98 + (r2 - .5) * .03) * ringK;
@@ -360,16 +421,19 @@ window.VM_FX = (() => {
       const o = i * 4; out[o] = pos[a]; out[o + 1] = pos[a + 1]; out[o + 2] += (al - out[o + 2]) * .08 * dt; out[o + 3] = (Math.abs(vx) + Math.abs(vy)) * .09;
     }
     const gl = B.gl, u = fprog.u;
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(fprog.p);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (pnow > 0 && pn && on) drawPortrait(s, W, H, X, Y, size);
+    gl.useProgram(fprog.p);
     const ld = gl.getAttribLocation(fprog.p, 'd'), lr = gl.getAttribLocation(fprog.p, 'r');
     gl.bindBuffer(gl.ARRAY_BUFFER, fbuf); gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(ld); gl.vertexAttribPointer(ld, 4, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, rbuf); gl.enableVertexAttribArray(lr); gl.vertexAttribPointer(lr, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform2f(u.res, W, H); gl.uniform1f(u.k, B.k); gl.uniform1f(u.big, Math.max(.9, Math.min(1.7, size / 300 || 1)));
+    gl.uniform2f(u.res, W, H); gl.uniform1f(u.k, B.k); gl.uniform1f(u.pin, pin * pin); gl.uniform1f(u.big, Math.max(.9, Math.min(1.7, size / 300 || 1)));
     gl.drawArrays(gl.POINTS, 0, T);
   }
   const FIELD = {
     show(name) { if (!B.gl || name === current || (name !== 'mark' && !window.VM_ICONS[name])) return; current = name; goal.set(cloud(name)); },
     at(el) { slot = el; },
+    portrait(yes) { loadPortrait(); pgoal = yes ? 1 : 0; return pn > 0; },
     burst(p = 16) { for (let i = 0; i < N * 2; i++) vel[i] += (Math.random() - .5) * p; }
   };
 

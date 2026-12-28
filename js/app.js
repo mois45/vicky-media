@@ -150,7 +150,7 @@ function drawPlan() {
   if (!m.table.length) $('grid').innerHTML = `<p class="blank">${x.empty}</p>`;
   else {
     const max = Math.max(...m.table.flatMap(r => r.cells)), wide = matchMedia('(min-width:641px)').matches;
-    const mixc = n => { const k = .22 + .78 * n / max; const mix = [[255, 74], [98, 18], [66, 32]].map(([a, b]) => Math.round(b + (a - b) * k)); return `background:rgb(${mix});color:${k > .72 ? '#000' : '#fff'}`; };
+    const mixc = n => { const k = .22 + .78 * n / max; const mix = [[142, 242], [77, 230], [97, 234]].map(([a, b]) => Math.round(b + (a - b) * k)); return `background:rgb(${mix});color:${k > .84 ? '#fff' : '#140b0f'}`; };
     $('grid').innerHTML = `<div class="gr" role="table" aria-label="${x.calendar}" style="grid-template-columns:${wide ? '118px' : '30px'} repeat(${state.weeks},minmax(0,1fr))"><div role="row" class="tr"><span class="wk" role="cell"></span>${Array.from({ length: state.weeks }, (_, i) => `<span class="wk" role="columnheader">${x.week}${i + 1}</span>`).join('')}</div>${m.table.map(r => `<div role="row" class="tr"><span class="pf" role="rowheader" aria-label="${r.p.name}">${icon(r.p.id)}<span>${r.p.name}</span></span><span class="cell pre" role="cell" aria-label="${x.prep}">${icon('film')}</span>${r.cells.map(n => `<span class="cell" role="cell" style="${mixc(n)}">${n}</span>`).join('')}</div>`).join('')}</div>`;
   }
   $('mix').innerHTML = Object.entries(m.mix).map(([k, n]) => `<li ${n ? '' : 'data-off'}>${icon(k)}<b>${n}</b> ${K[k][state.lang]}</li>`).join('');
@@ -192,6 +192,7 @@ function mount(p) {
   scrollTo(0, 0); meta(); if (p === 'formats') showPlatform();
 }
 function go(p, first) {
+  FIELD.portrait(false);
   if (p === state.page && !first) { scrollTo(0, 0); return; }
   if ($('legal').open) $('legal').close();
   all('*', view).forEach(el => el._run && FX.stop(el));
@@ -205,13 +206,22 @@ $('skip').addEventListener('click', e => { e.preventDefault(); view.focus(); });
 $('dock').addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.hash === '#' + state.page) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
 /* Survol d'une icône : l'emblème central en prend la forme */
 for (const [on, off] of [['pointerover', 'pointerleave'], ['focusin', 'focusout']]) {
-  $('portals').addEventListener(on, e => { const a = e.target.closest('a'); if (a) { FIELD.show(a.dataset.to); idle = performance.now(); } });
+  $('portals').addEventListener(on, e => { const a = e.target.closest('a'); if (a) { FIELD.portrait(false); FIELD.show(a.dataset.to); idle = performance.now(); } });
   $('portals').addEventListener(off, () => FIELD.show('mark'));
 }
-/* Au repos, l'accueil fait défiler le monogramme et les plateformes */
-let idle = performance.now(), beat = 0;
-const LOOP = ['mark', ...P.map(p => p.id)];
-if (!calm) setInterval(() => { if (state.page !== 'home' || document.hidden || performance.now() - idle < 4000) return; beat = (beat + 1) % LOOP.length; FIELD.show(LOOP[beat]); }, 3600);
+/* Au repos : le monogramme se forme, le portrait apparaît derrière lui, tous deux se dispersent vers une plateforme */
+let idle = performance.now() - 4000, beat = 0, turnOf = 0;
+FIELD.portrait(false);
+if (!calm) (function scene() {
+  let wait = 3400;
+  if (state.page === 'home' && !document.hidden && performance.now() - idle >= 4000) {
+    if (beat === 0) { FIELD.show('mark'); FIELD.portrait(false); }
+    else if (beat === 1) { FIELD.show('mark'); if (FIELD.portrait(true)) wait = 8200; else beat = 0; }
+    else { FIELD.portrait(false); FIELD.show(P[turnOf++ % P.length].id); wait = 3000; }
+    beat = (beat + 1) % 3;
+  } else if (state.page !== 'home') beat = 0;
+  setTimeout(scene, wait);
+})();
 
 /* Apparition en particules des blocs situés plus bas */
 const BLOCKS = '.feed article, .gloss div, .faq details, .steps li, .sub, .board, .craft ol li, .points div';
